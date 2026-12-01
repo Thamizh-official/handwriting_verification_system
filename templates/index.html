@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VeriSign AI - Handwriting & Signature Verification System</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../static/css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <i class="fa-solid fa-signature-solid brand-icon"></i>
+                <div class="brand-text">
+                    <h1>VeriSign AI</h1>
+                    <span>Signature Verification</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <button class="menu-item active" data-tab="dashboard-tab">
+                    <i class="fa-solid fa-chart-pie"></i> Dashboard
+                </button>
+                <button class="menu-item" data-tab="register-tab">
+                    <i class="fa-solid fa-user-plus"></i> Register User
+                </button>
+                <button class="menu-item" data-tab="history-tab">
+                    <i class="fa-solid fa-clock-rotate-left"></i> History Logs
+                </button>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="status-indicator online"></div>
+                <span>AI Engine Standby</span>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="content-area">
+            <!-- Topbar / Greeting -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <h2 id="page-title">Analytics Dashboard</h2>
+                    <p class="text-muted" id="page-subtitle">Real-time handwriting forgery detection overview</p>
+                </div>
+                <div class="topbar-right">
+                    <div class="date-badge">
+                        <i class="fa-regular fa-calendar"></i>
+                        <span id="current-date">July 26, 2026</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard View -->
+            <section id="dashboard-tab" class="tab-content active">
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon purple">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Registered Users</span>
+                            <h3 class="stat-val" id="stat-users">0</h3>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon blue">
+                            <i class="fa-solid fa-file-signature"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Total Verifications</span>
+                            <h3 class="stat-val" id="stat-verifications">0</h3>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon emerald">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Genuine Detected</span>
+                            <h3 class="stat-val text-success" id="stat-genuine">0</h3>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon ruby">
+                            <i class="fa-solid fa-circle-xmark"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Forged Detected</span>
+                            <h3 class="stat-val text-danger" id="stat-forged">0</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Handwriting Verification Workspace -->
+                <div class="verify-layout mb-4">
+                    <!-- Left: Upload & Config -->
+                    <div class="verify-panel-left">
+                        <div class="dashboard-panel h-100">
+                            <div class="panel-header">
+                                <h3><i class="fa-solid fa-shield-halved header-icon"></i> Signature Analyzer</h3>
+                            </div>
+                            <div class="panel-body">
+                                <form id="verification-form">
+                                    <!-- User Selector -->
+                                    <div class="mb-4">
+                                        <label for="select-user" class="form-label font-heading">Select Registered User</label>
+                                        <select class="form-select glass-input" id="select-user" required>
+                                            <option value="" disabled selected>Choose a user...</option>
+                                            <!-- Dynamic items -->
+                                        </select>
+                                    </div>
+
+                                    <!-- Reference Preview -->
+                                    <div class="mb-4 d-none" id="reference-preview-container">
+                                        <label class="form-label font-heading">Reference Signature (Genuine)</label>
+                                        <div class="reference-box">
+                                            <img id="reference-preview-image" src="" alt="Reference Image">
+                                        </div>
+                                    </div>
+
+                                    <!-- Query Upload -->
+                                    <div class="mb-4">
+                                        <label class="form-label font-heading">Upload Signature for Verification</label>
+                                        <div class="upload-dropzone" id="query-dropzone">
+                                            <input type="file" id="query-file" accept="image/*" class="d-none" required>
+                                            <div class="dropzone-prompt">
+                                                <i class="fa-solid fa-cloud-arrow-up cloud-icon"></i>
+                                                <h5>Drag & drop query signature</h5>
+                                                <span>or click to browse local files</span>
+                                            </div>
+                                            <div class="dropzone-preview d-none">
+                                                <img id="query-preview-image" src="" alt="Query Preview">
+                                                <button type="button" class="btn-clear-upload" id="btn-clear-query">
+                                                    <i class="fa-solid fa-circle-xmark"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-primary w-100 btn-glow" id="btn-run-verification">
+                                        <i class="fa-solid fa-wand-magic-sparkles me-2"></i> Verify Signature
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Live Diagnostic Results Panel -->
+                    <div class="verify-panel-right">
+                        <div class="dashboard-panel h-100" id="results-panel">
+                            <!-- Loading State -->
+                            <div class="results-loading-state d-none" id="results-loading">
+                                <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;"></div>
+                                <h4>Processing signature image...</h4>
+                                <p class="text-muted">Converting to grayscale, filtering background noise, and performing CNN feature space correlation.</p>
+                            </div>
+                            
+                            <!-- Initial Idle State -->
+                            <div class="results-idle-state" id="results-idle">
+                                <i class="fa-solid fa-fingerprint fingerprint-icon"></i>
+                                <h4>Awaiting Verification Input</h4>
+                                <p class="text-muted">Select a user profile, upload a signature query, and execute the verification model to run diagnostics.</p>
+                            </div>
+
+                            <!-- Loaded Result State -->
+                            <div class="results-active-state d-none" id="results-active">
+                                <div class="panel-header border-0 pb-0">
+                                    <h3>Verification Report</h3>
+                                    <span class="report-id" id="report-timestamp">July 26, 2026</span>
+                                </div>
+                                <div class="panel-body pt-2">
+                                    <!-- Circular Progress Gauge & Overall Verdict -->
+                                    <div class="verdict-banner-container">
+                                        <div class="verdict-gauge">
+                                            <svg class="progress-ring" width="120" height="120">
+                                                <circle class="progress-ring__circle-bg" stroke="rgba(255, 255, 255, 0.07)" stroke-width="8" fill="transparent" r="50" cx="60" cy="60"/>
+                                                <circle class="progress-ring__circle" id="verdict-circle" stroke="#10b981" stroke-width="8" fill="transparent" r="50" cx="60" cy="60"/>
+                                            </svg>
+                                            <div class="gauge-percentage" id="gauge-score">94%</div>
+                                        </div>
+                                        <div class="verdict-text-box">
+                                            <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                                                <span class="verdict-subtitle">VERDICT & RISK</span>
+                                                <span id="risk-badge" class="badge-risk badge-low-risk">
+                                                    <i class="fa-solid fa-shield-check me-1"></i> LOW RISK
+                                                </span>
+                                            </div>
+                                            <h2 id="verdict-status" class="text-success">GENUINE</h2>
+                                            <div class="risk-metrics-row">
+                                                <div class="risk-metric-chip">
+                                                    <span class="chip-label">Match:</span>
+                                                    <span class="chip-value text-white" id="match-score-text">94.2%</span>
+                                                </div>
+                                                <div class="risk-metric-chip">
+                                                    <span class="chip-label">Risk %:</span>
+                                                    <span class="chip-value text-success" id="risk-percentage-text">5.8% (Low)</span>
+                                                </div>
+                                            </div>
+                                            <p id="verdict-description">Confidence score matches authentic handwriting patterns with minimal forgery risk.</p>
+                                        </div>
+                                    </div>
+
+                                    <hr class="panel-divider">
+
+                                    <!-- Compare Row -->
+                                    <h5 class="section-title">Visual Comparison</h5>
+                                    <div class="comparison-row">
+                                        <div class="comparison-box">
+                                            <span class="box-label">Reference (Genuine)</span>
+                                            <div class="comparison-img-wrapper">
+                                                <img id="result-ref-img" src="" alt="Reference">
+                                            </div>
+                                        </div>
+                                        <div class="comparison-box">
+                                            <span class="box-label">Query Upload</span>
+                                            <div class="comparison-img-wrapper">
+                                                <img id="result-qry-img" src="" alt="Query">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <hr class="panel-divider">
+
+                                    <!-- Analytical Features -->
+                                    <h5 class="section-title">CNN Feature Space Correlation</h5>
+                                    <div class="features-diagnostic-list">
+                                        <div class="feature-item">
+                                            <div class="feature-meta">
+                                                <span>Stroke Width Consistency</span>
+                                                <strong id="feat-stroke-val">90%</strong>
+                                            </div>
+                                            <div class="progress progress-glass">
+                                                <div class="progress-bar" id="feat-stroke-bar" style="width: 90%;"></div>
+                                            </div>
+                                        </div>
+                                        <div class="feature-item">
+                                            <div class="feature-meta">
+                                                <span>Slant & Angle Orientation</span>
+                                                <strong id="feat-slant-val">85%</strong>
+                                            </div>
+                                            <div class="progress progress-glass">
+                                                <div class="progress-bar" id="feat-slant-bar" style="width: 85%;"></div>
+                                            </div>
+                                        </div>
+                                        <div class="feature-item">
+                                            <div class="feature-meta">
+                                                <span>Pressure Variation Distribution</span>
+                                                <strong id="feat-pressure-val">88%</strong>
+                                            </div>
+                                            <div class="progress progress-glass">
+                                                <div class="progress-bar" id="feat-pressure-bar" style="width: 88%;"></div>
+                                            </div>
+                                        </div>
+                                        <div class="feature-item">
+                                            <div class="feature-meta">
+                                                <span>Spacing & Line Continuity</span>
+                                                <strong id="feat-spacing-val">94%</strong>
+                                            </div>
+                                            <div class="progress progress-glass">
+                                                <div class="progress-bar" id="feat-spacing-bar" style="width: 94%;"></div>
+                                            </div>
+                                        </div>
+                                        <div class="feature-item">
+                                            <div class="feature-meta">
+                                                <span>Loop & Curve Patterns</span>
+                                                <strong id="feat-loop-val">91%</strong>
+                                            </div>
+                                            <div class="progress progress-glass">
+                                                <div class="progress-bar" id="feat-loop-bar" style="width: 91%;"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Dashboard Panels -->
+                <div class="dashboard-row">
+                    <!-- Recent Activity -->
+                    <div class="dashboard-panel panel-large">
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-history header-icon"></i> Recent Verifications</h3>
+                            <button class="btn btn-outline-primary btn-sm" id="btn-view-all-history">View Full Logs</button>
+                        </div>
+                        <div class="panel-body">
+                            <div class="table-responsive">
+                                <table class="table glass-table">
+                                    <thead>
+                                        <tr>
+                                            <th>User Name</th>
+                                            <th>Date & Time</th>
+                                            <th>Match Score</th>
+                                            <th>Risk %</th>
+                                            <th>Risk Level</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recent-verifications-list">
+                                        <!-- Dynamic items -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="empty-state d-none" id="empty-history-dashboard">
+                                <i class="fa-regular fa-folder-open"></i>
+                                <p>No verification history recorded yet.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Actions / Model Details -->
+                    <div class="dashboard-panel panel-small">
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-brain header-icon"></i> AI Engine Details</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="ai-status-card">
+                                <div class="ai-status-header">
+                                    <div class="model-badge">Biometric Risk Engine</div>
+                                    <span class="model-version">v3.0 Ultra</span>
+                                </div>
+                                <ul class="model-features-list">
+                                    <li><i class="fa-solid fa-check text-success"></i> <strong>Low Risk:</strong> 80% - 100% Match (Genuine)</li>
+                                    <li><i class="fa-solid fa-check text-warning"></i> <strong>Medium Risk:</strong> 50% - 79% Match (Review)</li>
+                                    <li><i class="fa-solid fa-check text-danger"></i> <strong>High Risk:</strong> &lt; 50% Match (Forgery Alert)</li>
+                                    <li><i class="fa-solid fa-check text-primary"></i> Adaptive shadow & background filtering</li>
+                                    <li><i class="fa-solid fa-check text-primary"></i> 2D Shift-invariant IoU & zoning profiles</li>
+                                </ul>
+                                <hr class="panel-divider">
+                                <div class="average-accuracy-metric">
+                                    <div class="accuracy-circle">
+                                        <span id="avg-confidence-text">0.0%</span>
+                                        <label>Avg. Confidence</label>
+                                    </div>
+                                    <div class="accuracy-desc">
+                                        <h5>Calibrated Biometrics</h5>
+                                        <p>Dynamic risk assessment with color-coded classification.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+
+            <!-- Register User View -->
+            <section id="register-tab" class="tab-content">
+                <div class="dashboard-panel panel-centered">
+                    <div class="panel-header">
+                        <h3><i class="fa-solid fa-user-plus header-icon"></i> Register User Profile</h3>
+                    </div>
+                    <div class="panel-body">
+                        <form id="register-form">
+                            <div class="mb-4">
+                                <label for="register-name" class="form-label font-heading">User Name / Identifier</label>
+                                <input type="text" class="form-control glass-input" id="register-name" placeholder="Enter user's full name" required>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label font-heading">Reference Signature (Upload Genuine Sample)</label>
+                                <div class="upload-dropzone" id="ref-dropzone">
+                                    <input type="file" id="ref-file" accept="image/*" class="d-none" required>
+                                    <div class="dropzone-prompt">
+                                        <i class="fa-solid fa-file-image cloud-icon"></i>
+                                        <h5>Drag & drop reference signature</h5>
+                                        <span>or click to browse local files</span>
+                                    </div>
+                                    <div class="dropzone-preview d-none">
+                                        <img id="ref-preview-image" src="" alt="Reference Preview">
+                                        <button type="button" class="btn-clear-upload" id="btn-clear-ref">
+                                            <i class="fa-solid fa-circle-xmark"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="form-text text-muted mt-2">
+                                    Make sure the reference image is clear, taken on white paper, and represents the genuine handwriting style.
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100 btn-glow" id="btn-register-submit">
+                                <i class="fa-solid fa-user-plus me-2"></i> Register Profile
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- History Logs View -->
+            <section id="history-tab" class="tab-content">
+                <div class="dashboard-panel">
+                    <div class="panel-header">
+                        <h3><i class="fa-solid fa-clock-rotate-left header-icon"></i> Signature Verification Logs</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="table-responsive">
+                            <table class="table glass-table align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp</th>
+                                        <th>User Profile</th>
+                                        <th>Reference Image</th>
+                                        <th>Query Image</th>
+                                        <th>Match Score</th>
+                                        <th>Risk %</th>
+                                        <th>Risk Level</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="history-logs-list">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="empty-state d-none" id="empty-history-logs">
+                            <i class="fa-regular fa-folder-open"></i>
+                            <p>No historical database entries found.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="live-toast" class="toast glass-toast align-items-center border-0 text-white" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body" id="toast-message">
+                    Action executed successfully.
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap & JS Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="../static/js/main.js"></script>
+</body>
+</html>
